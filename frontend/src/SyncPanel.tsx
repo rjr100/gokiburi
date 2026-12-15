@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { KnowledgePanel } from "./KnowledgePanel";
 
 type SyncStatus = {
   state: "idle" | "running";
@@ -129,6 +130,8 @@ export function SyncPanel() {
           </button>
         )}
       </div>
+
+      {status && <KnowledgePanel lastSuccessAt={status.last_success_at} />}
     </section>
   );
 }

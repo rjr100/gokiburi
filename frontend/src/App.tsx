@@ -62,14 +62,14 @@ export function App() {
         </p>
       </header>
 
-      <section className="rounded-2xl border border-stone-200 bg-white px-6 py-8 sm:px-10 sm:py-12">
+      {connection.state === "online" && <SyncPanel />}
+
+      <section className="mt-8 rounded-2xl border border-stone-200 bg-white px-6 py-8 sm:px-10 sm:py-12">
         <h2 className="text-sm font-medium text-stone-600">Sample passage</h2>
         <p lang="ja" className="japanese mt-5 text-3xl leading-relaxed sm:text-4xl">
           今日は、本を読みます。
         </p>
       </section>
-
-      {connection.state === "online" && <SyncPanel />}
 
       <section
         className="mt-8 border-t border-stone-300 pt-5 text-sm text-stone-700"
