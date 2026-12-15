@@ -2,7 +2,7 @@
 
 gokiburi is a local Japanese reading practice app designed to generate passages around the kanji and vocabulary you have learned in WaniKani.
 
-The app can sync WaniKani progress into a local SQLite cache. It ships with a mock account for trying the workflow without an API token. The Japanese sample on the home page is static. The knowledge profile, generation and interactive reader are upcoming [roadmap milestones](docs/ROADMAP.md).
+The app syncs WaniKani progress into a local SQLite cache, builds a knowledge profile, and uses that profile to estimate Japanese vocabulary and kanji coverage. It ships with a mock account for trying sync without an API token. The Japanese sample on the home page is static. Generation and the interactive reader are upcoming [roadmap milestones](docs/ROADMAP.md).
 
 ## Run locally
 
@@ -45,6 +45,12 @@ curl -X POST http://127.0.0.1:8000/api/v1/sync
 curl -X POST http://127.0.0.1:8000/api/v1/sync \
   -H 'Content-Type: application/json' -d '{"full": true}'
 ```
+
+## View your knowledge profile
+
+Open the [gokiburi homepage](http://127.0.0.1:5173) and look for **Knowledge profile** below the WaniKani sync controls. It shows learned, recently learned, well-established and unlearned counts by subject type, plus any vocabulary flagged for practice. The cards use your cached profile and refresh after a successful sync. The [JSON summary](http://127.0.0.1:8000/api/v1/knowledge/summary) is also available for scripts and debugging.
+
+Backend analysis uses the same profile to score passages. See [the analysis policy and examples](docs/ARCHITECTURE.md#knowledge-profile-and-analysis) for the versioned kana baseline, Sudachi dictionary and coverage rules.
 
 ## Configuration
 

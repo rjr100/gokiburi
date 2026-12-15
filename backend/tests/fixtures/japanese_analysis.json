@@ -1,0 +1,44 @@
+[
+  {
+    "text": "本を読みました。",
+    "vocabulary": [["本", "familiar"], ["読み", "familiar"]],
+    "kanji": [1, 2]
+  },
+  {
+    "text": "東京都に行く。",
+    "vocabulary": [["東京都", "unfamiliar"], ["行く", "familiar"]],
+    "kanji": [3, 4],
+    "split_comparison": { "A": [3, 3], "B": [1, 2], "C": [1, 2] }
+  },
+  {
+    "text": "国家公務員と読む。",
+    "vocabulary": [["国家公務員", "unfamiliar"], ["読む", "familiar"]],
+    "kanji": [5, 6],
+    "split_comparison": { "A": [4, 4], "B": [3, 3], "C": [1, 2] }
+  },
+  {
+    "text": "箸と橋をはしで見た。",
+    "vocabulary": [["箸", "unfamiliar"], ["橋", "familiar"], ["はし", "unfamiliar"], ["見", "familiar"]],
+    "kanji": [1, 3]
+  },
+  {
+    "text": "おやつをオヤツと呼ぶ。ややこしい。ここ。",
+    "vocabulary": [["おやつ", "familiar"], ["オヤツ", "familiar"], ["呼ぶ", "unfamiliar"], ["ややこしい", "unfamiliar"], ["ここ", "assumed_familiar"]],
+    "kanji": [0, 1]
+  },
+  {
+    "text": "人々と時々。",
+    "vocabulary": [["人々", "familiar"], ["時々", "unfamiliar"]],
+    "kanji": [2, 4]
+  },
+  {
+    "text": "四、ABC、123。",
+    "vocabulary": [],
+    "kanji": [0, 1]
+  },
+  {
+    "text": "ヌポララヌポララ。𠮷　㍿\n本",
+    "vocabulary": [["ヌポララヌポララ", "unfamiliar"], ["𠮷", "unfamiliar"], ["㍿", "unfamiliar"], ["本", "familiar"]],
+    "kanji": [1, 2]
+  }
+]

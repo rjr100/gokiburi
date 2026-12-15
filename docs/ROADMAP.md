@@ -18,12 +18,14 @@ Each milestone has a runnable entry point, acceptance criteria, tests and a docu
 
 The [README sync walkthrough](../README.md#sync-your-wanikani-account) covers switching to a live account. The automated checks exercise live request behavior through mocked HTTP and the bundled mock workflow runs through the local UI.
 
-## 2. Knowledge profile and Sudachi analysis
+## 2. Knowledge profile and Sudachi analysis (complete)
 
 - **Deliver.** Implement the profile builder, the knowledge summary endpoint, an initial kana baseline and deterministic Japanese body analysis. Use a hand-scored Japanese corpus to compare split modes before committing to one.
 - **Accept.** The profile distinguishes unlearned, recent, established and problematic items, including kana vocabulary. Analysis preserves the source text and yields distinct token-based vocabulary and character-based kanji coverage. It produces sufficient metadata for ruby and contextual glosses.
 - **Verify.** Test stage and review thresholds, hidden items, matching and inflection, kana-only familiarity, homographs, compounds, proper nouns, unrecognized terms, `々`, mixed knowledge, empty denominators and exact coverage boundary comparisons. Check lossless rendering for whitespace and supplementary Unicode characters.
 - **Document.** Record the resolved dictionary and analyzer policy versions, baseline entries and tracked limitations with examples.
+
+The [analysis policy](ARCHITECTURE.md#knowledge-profile-and-analysis) records the corpus comparison, supported lookup evidence and limitations. The [knowledge summary walkthrough](../README.md#view-your-knowledge-profile) explains how to inspect a synced profile.
 
 ## 3. Generation orchestration and passage storage
 

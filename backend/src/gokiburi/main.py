@@ -3,11 +3,12 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from gokiburi.config import Settings, SourceMode
+from gokiburi.knowledge_cache import KnowledgeSummary, load_profile, summarize_profile
 from gokiburi.storage import SyncCache
 from gokiburi.sync import SyncRequest, SyncService, SyncStatus
 from gokiburi.sync_errors import ERRORS, SyncError, SyncErrorDetail
@@ -60,6 +61,19 @@ def create_app(
     @app.post("/api/v1/sync")
     def manual_sync(request: SyncRequest | None = None) -> SyncStatus:
         return sync.sync(full=request.full if request is not None else False)
+
+    @app.get("/api/v1/knowledge/summary")
+    def knowledge_summary() -> KnowledgeSummary:
+        profile = load_profile(cache)
+        if profile is None:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "knowledge_profile_missing",
+                    "message": "Sync WaniKani to build a knowledge profile.",
+                },
+            )
+        return summarize_profile(profile, config.wanikani_mode)
 
     return app
 
