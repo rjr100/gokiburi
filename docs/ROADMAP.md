@@ -9,12 +9,14 @@ Each milestone has a runnable entry point, acceptance criteria, tests and a docu
 - **Verify.** Pytest covers default modes, `.env` loading, environment precedence and health output. Vitest covers connected and error states. The TypeScript check and Vite production build pass.
 - **Document.** Keep installation, local commands and current scope in the README. Record proposed contracts in the specification and architecture.
 
-## 1. WaniKani sync and SQLite cache
+## 1. WaniKani sync and SQLite cache (complete)
 
 - **Deliver.** Implement the read-only WaniKani client, representative JSON fixtures, the initial SQLite schema, and manual sync and status endpoints. Provide a small UI sync control once the endpoints work.
 - **Accept.** From an empty fixture database, manual sync loads user data and all pages. A second incremental sync updates changed rows without duplication. The cache and last successful cursor survive a failed final page or restart. Hidden records, a full refresh, and differing live account IDs have defined outcomes.
 - **Verify.** Test multi-page collections, empty pages, cross-origin pagination, retry budgets and resets, 401/403, 429 and 5xx, idempotent and stale upserts, foreign keys, concurrent sync requests and transactional rollback. Use mocked HTTP, a temporary SQLite file, and a frontend test for a failed refresh with usable cached data.
 - **Document.** Add read-only token setup, fixture and live mode commands, cache locations and sync recovery steps.
+
+The [README sync walkthrough](../README.md#sync-your-wanikani-account) covers switching to a live account. The automated checks exercise live request behavior through mocked HTTP and the bundled mock workflow runs through the local UI.
 
 ## 2. Knowledge profile and Sudachi analysis
 

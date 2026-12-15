@@ -8,6 +8,8 @@ __pycache__/
 .pytest_cache/
 .coverage
 backend/data/
+gokiburi-*.sqlite3
+gokiburi-*.sqlite3-*
 node_modules/
 frontend/dist/
 frontend/coverage/

@@ -1,0 +1,145 @@
+{
+  "user": {
+    "object": "user",
+    "data_updated_at": "2025-01-05T12:00:00Z",
+    "data": {
+      "id": "1421a1b5-adf1-46cf-b844-b3280e98002c",
+      "username": "mock-reader",
+      "level": 2,
+      "subscription": { "max_level_granted": 3 }
+    }
+  },
+  "subjects": [
+    {
+      "id": 1,
+      "object": "radical",
+      "data_updated_at": "2025-01-01T10:00:00Z",
+      "data": {
+        "characters": null,
+        "level": 1,
+        "hidden_at": null,
+        "meanings": [{ "meaning": "Hook", "primary": true, "accepted_answer": true }]
+      }
+    },
+    {
+      "id": 2,
+      "object": "kanji",
+      "data_updated_at": "2025-01-01T10:00:00Z",
+      "data": {
+        "characters": "本",
+        "level": 1,
+        "hidden_at": null,
+        "meanings": [{ "meaning": "Book", "primary": true, "accepted_answer": true }],
+        "readings": [
+          { "reading": "ほん", "primary": true, "accepted_answer": true, "type": "onyomi" },
+          { "reading": "もと", "primary": false, "accepted_answer": false, "type": "kunyomi" }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "object": "vocabulary",
+      "data_updated_at": "2025-01-01T10:00:00Z",
+      "data": {
+        "characters": "読む",
+        "level": 2,
+        "hidden_at": null,
+        "meanings": [{ "meaning": "To read", "primary": true, "accepted_answer": true }],
+        "readings": [{ "reading": "よむ", "primary": true, "accepted_answer": true }],
+        "parts_of_speech": ["godan verb", "transitive verb"]
+      }
+    },
+    {
+      "id": 4,
+      "object": "kana_vocabulary",
+      "data_updated_at": "2025-01-01T10:00:00Z",
+      "data": {
+        "characters": "おやつ",
+        "level": 2,
+        "hidden_at": null,
+        "meanings": [{ "meaning": "Snack", "primary": true, "accepted_answer": true }],
+        "parts_of_speech": ["noun"]
+      }
+    },
+    {
+      "id": 5,
+      "object": "kanji",
+      "data_updated_at": "2025-01-03T10:00:00Z",
+      "data": {
+        "characters": "旧",
+        "level": 2,
+        "hidden_at": "2025-01-03T10:00:00Z",
+        "meanings": [{ "meaning": "Former", "primary": true, "accepted_answer": true }],
+        "readings": [{ "reading": "きゅう", "primary": true, "accepted_answer": true, "type": "onyomi" }]
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "id": 101,
+      "object": "assignment",
+      "data_updated_at": "2025-01-05T10:00:00Z",
+      "data": {
+        "subject_id": 2, "subject_type": "kanji", "srs_stage": 7, "hidden": false,
+        "started_at": "2025-01-01T10:00:00Z", "passed_at": "2025-01-04T10:00:00Z",
+        "available_at": "2025-01-12T10:00:00Z"
+      }
+    },
+    {
+      "id": 102,
+      "object": "assignment",
+      "data_updated_at": "2025-01-05T10:00:00Z",
+      "data": {
+        "subject_id": 3, "subject_type": "vocabulary", "srs_stage": 2, "hidden": false,
+        "started_at": "2025-01-04T10:00:00Z", "available_at": "2025-01-06T10:00:00Z"
+      }
+    },
+    {
+      "id": 103,
+      "object": "assignment",
+      "data_updated_at": "2025-01-05T10:00:00Z",
+      "data": {
+        "subject_id": 4, "subject_type": "kana_vocabulary", "srs_stage": 0, "hidden": false,
+        "unlocked_at": "2025-01-05T10:00:00Z", "started_at": null
+      }
+    },
+    {
+      "id": 104,
+      "object": "assignment",
+      "data_updated_at": "2025-01-05T10:00:00Z",
+      "data": {
+        "subject_id": 5, "subject_type": "kanji", "srs_stage": 4, "hidden": true,
+        "started_at": "2025-01-02T10:00:00Z"
+      }
+    }
+  ],
+  "review_statistics": [
+    {
+      "id": 201,
+      "object": "review_statistic",
+      "data_updated_at": "2025-01-05T10:00:00Z",
+      "data": {
+        "subject_id": 2, "subject_type": "kanji", "hidden": false,
+        "meaning_correct": 7, "meaning_incorrect": 1, "reading_correct": 7, "reading_incorrect": 2
+      }
+    },
+    {
+      "id": 202,
+      "object": "review_statistic",
+      "data_updated_at": "2025-01-05T10:00:00Z",
+      "data": {
+        "subject_id": 3, "subject_type": "vocabulary", "hidden": false,
+        "meaning_correct": 4, "meaning_incorrect": 3, "reading_correct": 3, "reading_incorrect": 2
+      }
+    },
+    {
+      "id": 203,
+      "object": "review_statistic",
+      "data_updated_at": "2025-01-05T10:00:00Z",
+      "data": {
+        "subject_id": 5, "subject_type": "kanji", "hidden": true,
+        "meaning_correct": 4, "meaning_incorrect": 0, "reading_correct": 3, "reading_incorrect": 1
+      }
+    }
+  ]
+}

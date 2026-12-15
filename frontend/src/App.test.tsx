@@ -9,9 +9,11 @@ afterEach(() => {
 });
 
 test("shows the configured source modes after a successful health check", async () => {
-  const fetchHealth = vi.fn().mockResolvedValue(
-    Response.json({ status: "ok", wanikani_mode: "mock", generation_mode: "live" }),
-  );
+  const fetchHealth = vi.fn().mockImplementation((url: string) => Promise.resolve(
+    url === "/api/v1/health"
+      ? Response.json({ status: "ok", wanikani_mode: "mock", generation_mode: "live" })
+      : Response.json({ state: "idle", last_success_at: null, latest_run: null, user: null }),
+  ));
   vi.stubGlobal("fetch", fetchHealth);
 
   render(<App />);

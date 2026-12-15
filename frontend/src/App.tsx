@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SyncPanel } from "./SyncPanel";
 
 type SourceMode = "mock" | "live";
 type Health = {
@@ -67,6 +68,8 @@ export function App() {
           今日は、本を読みます。
         </p>
       </section>
+
+      {connection.state === "online" && <SyncPanel />}
 
       <section
         className="mt-8 border-t border-stone-300 pt-5 text-sm text-stone-700"

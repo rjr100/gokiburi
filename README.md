@@ -2,7 +2,7 @@
 
 gokiburi is a local Japanese reading practice app designed to generate passages around the kanji and vocabulary you have learned in WaniKani.
 
-This foundation includes a FastAPI health endpoint and a React starter page with a static Japanese sample. The page checks the API through Vite. WaniKani synchronization, SQLite persistence, passage generation, and the interactive reader are planned in the [roadmap](docs/ROADMAP.md).
+The app can sync WaniKani progress into a local SQLite cache. It ships with a mock account for trying the workflow without an API token. The Japanese sample on the home page is static. The knowledge profile, generation and interactive reader are upcoming [roadmap milestones](docs/ROADMAP.md).
 
 ## Run locally
 
@@ -28,22 +28,36 @@ npm ci
 npm run dev
 ```
 
-Open [gokiburi](http://127.0.0.1:5173). The page should show **Local API connected** and two **Mock** modes. You can also check [health JSON](http://127.0.0.1:8000/api/v1/health) or open the [FastAPI OpenAPI schema](http://127.0.0.1:8000/openapi.json).
+Open [gokiburi](http://127.0.0.1:5173) and select **Sync WaniKani**. The first mock sync should show the `mock-reader` account, 5 subjects, 4 assignments and 3 review records. Another sync checks for changes, so the bundled fixture returns zero new records. **Full refresh** fetches all pages again. The page shows the time of the last successful sync, including after a restart or a failed refresh.
+
+## Sync your WaniKani account
+
+1. Copy `backend/.env.example` to `backend/.env` if you have yet to create it.
+2. Obtain a read-only v2 personal access token. Leave the write permissions unchecked if creating a new token. [WaniKani API Tokens](https://www.wanikani.com/settings/personal_access_tokens), [WaniKani authentication reference](https://docs.api.wanikani.com/20170710/#authentication)
+3. Set `GOKIBURI_WANIKANI_MODE=live` and set `WANIKANI_API_TOKEN` to the token in `backend/.env`. Restart the backend from `backend`, reload the app and select **Sync WaniKani**.
+
+Each source has its own cache, `backend/data/gokiburi-mock.sqlite3` or `backend/data/gokiburi-live.sqlite3` by default. If a refresh fails, follow the error shown and try again after fixing the configuration or waiting for the rate limit to reset. Select **Full refresh** to reconcile removed records. If you switch to a different WaniKani account, point `GOKIBURI_DATA_DIR` to a new directory so both accounts retain their own caches.
+
+For scripts and debugging, use [sync status](http://127.0.0.1:8000/api/v1/sync/status) or the [OpenAPI schema](http://127.0.0.1:8000/openapi.json).
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/sync
+curl -X POST http://127.0.0.1:8000/api/v1/sync \
+  -H 'Content-Type: application/json' -d '{"full": true}'
+```
 
 ## Configuration
 
-The scaffold runs without an `.env` file. To override defaults, copy `backend/.env.example` to `backend/.env` and run the API from `backend`. Exported environment variables take precedence.
+Mock mode runs without an `.env` file. Exported environment variables take precedence over values in `backend/.env`.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `GOKIBURI_WANIKANI_MODE` | `mock` | Selects the profile source. |
-| `GOKIBURI_GENERATION_MODE` | `mock` | Selects the generation source. |
-| `GOKIBURI_DATA_DIR` | `data` | Directory reserved for the SQLite cache and passages. Relative paths resolve from `backend`. |
-| `WANIKANI_API_TOKEN` | Unset | Server-side read-only WaniKani token for the sync milestone. |
+| `GOKIBURI_WANIKANI_MODE` | `mock` | Selects bundled fixtures or the `live` WaniKani API. |
+| `GOKIBURI_GENERATION_MODE` | `mock` | Setting reserved for the generation milestone. |
+| `GOKIBURI_DATA_DIR` | `data` | Directory for the SQLite cache. Relative paths resolve from `backend`. |
+| `WANIKANI_API_TOKEN` | Unset | Server-side read-only WaniKani token for live sync. |
 | `OPENAI_API_KEY` | Unset | Server-side OpenAI key for the generation milestone. |
 | `OPENAI_MODEL` | Unset | Structured Outputs-capable model for the generation milestone. |
-
-The health endpoint reports the configured modes. Both modes in this scaffold run locally without contacting WaniKani or OpenAI. Fixture synchronization and fixture generation arrive with their respective milestones.
 
 ## Run checks
 

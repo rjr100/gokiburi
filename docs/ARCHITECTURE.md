@@ -19,7 +19,7 @@ flowchart LR
 
 ## Code boundaries
 
-The scaffold contains `gokiburi.config`, `gokiburi.main`, the FastAPI health endpoint and a React page that exercises the development proxy. The module names below describe planned responsibilities. Introduce files and types as the roadmap reaches their first caller.
+`gokiburi.main` exposes health and sync, `gokiburi.wanikani` handles upstream transport, and `gokiburi.sync` and `gokiburi.storage` manage the SQLite cache. The React sync panel uses these endpoints through Vite. The table also describes planned components for later milestones.
 
 | Component | Responsibility and test boundary |
 | --- | --- |
@@ -35,24 +35,24 @@ Use Pydantic at API and provider boundaries, and SQLAlchemy models for persisted
 
 ## Storage plan
 
-Use a SQLite file per WaniKani source under `GOKIBURI_DATA_DIR`. `gokiburi-mock.sqlite3` and `gokiburi-live.sqlite3` keep test profiles and live data isolated. Generation mode is per passage, so a learner can test the reader with fixture output using a real synced profile. SQLite foreign keys should be enabled on each connection. Add a schema version and a migration approach with the first persisted feature. Store timestamps in UTC and serialize them with a `Z` suffix at the API boundary.
+Each WaniKani source has a SQLite file under `GOKIBURI_DATA_DIR`. `gokiburi-mock.sqlite3` and `gokiburi-live.sqlite3` keep fixture and live data isolated. The first sync or status request initializes schema version `1` using SQLite’s `user_version`. The cache enables foreign keys on every connection and stores timestamps in UTC. The API serializes them with a `Z` suffix. Future schema changes should add explicit migrations before advancing `user_version`; a cache with an unsupported version produces an actionable error. [SQLAlchemy SQLite dialect](https://docs.sqlalchemy.org/en/20/dialects/sqlite.html)
 
 | Table | Initial fields and constraints |
 | --- | --- |
 | `wanikani_user` | Singleton row with upstream user ID, username, level, granted level when available, and update timestamp. A live database is bound to the first successfully synced upstream ID. A different ID produces a clear error and requires a different data directory. |
-| `subjects` | Upstream ID as primary key; subject type, written form, level, accepted meanings and readings as JSON, hidden/active state, upstream update timestamp. Index lookup by type and normalized written form when persisted matching needs it. |
+| `subjects` | Upstream ID as primary key; subject type, written form, level, meanings and readings with acceptance flags as JSON, parts of speech, hidden timestamp, active state and upstream update timestamp. Later profile lookups should respect the cached user’s granted level. |
 | `assignments` | Upstream ID as primary key, unique subject foreign key, current SRS stage, lesson start, pass, availability and burn timestamps, hidden/active state, upstream update timestamp. |
 | `review_statistics` | Upstream ID as primary key, unique subject foreign key, meaning and reading correct/incorrect counters, hidden/active state, upstream update timestamp. Store upstream counts to support future changes to the weak-item policy. |
 | `sync_runs` | Run ID, kind (incremental or full), start and finish times, outcome, collection counts and sanitized error code. A successful run ID identifies the profile version. |
 | `sync_cursors` | Collection name as primary key, UTC cursor and successful run foreign key. Cursors advance in the same commit as the cached data. |
-| `passages` | Passage ID, Japanese title, type, topic, requested options, profile run and policy version, source mode, optional model identifier, attempt count, creation timestamp, and versioned JSON for the ordered translated blocks, glosses, segments and measured coverage. Index by creation time and ID for library pagination. |
+| `passages` (planned) | Passage ID, Japanese title, type, topic, requested options, profile run and policy version, source mode, optional model identifier, attempt count, creation timestamp, and versioned JSON for the ordered translated blocks, glosses, segments and measured coverage. Index by creation time and ID for library pagination. |
 
 Persist stable WaniKani subject references when a token has a confident match. Keep annotations and scores as generated so the library remains usable after a profile refresh or dictionary change. Future SRS history can record timestamped transitions against those subject IDs, and review forecasts can use assignment availability. Cumulative statistics cannot reconstruct a full review history. Detailed analytics can later use dated observations and upstream review events.
 
 ## Sync protocol
 
 1. Use the fixed HTTPS WaniKani v2 origin, server-side bearer authentication and the `Wanikani-Revision: 20170710` header. Fetch `/user`, `/subjects`, `/assignments` and `/review_statistics`. Follow `pages.next_url` until null, check that each link stays on the expected origin and collection path, reject cycles, and keep redirects disabled when sending credentials. Apply timeouts and bound retries for transient network failures, 429 and 5xx. When available, use `Retry-After` or the WaniKani epoch reset header within the sync time budget. Fail promptly on bad credentials or permissions and surface a sanitized message. [WaniKani API reference](https://docs.api.wanikani.com/20170710/)
-2. Serialize manual syncs within the single API process. Stage all pages and validate subject links before opening the write transaction. Upsert newer upstream records by ID. With full sync, reconcile absent items as inactive only after completing pagination successfully. Apply hidden flags from either subjects or progress records. Continue serving the previous committed state while fetching.
+2. Serialize manual syncs within the single API process. The mock transport serves paginated bundled JSON to the same client. Stage all pages and validate subject links before opening the write transaction. Upsert subjects by upstream ID and progress by subject ID, keeping the newest upstream data and the current progress record ID. A full sync reconciles absent items as inactive after pagination completes. Hidden flags are cached separately. Status reads remain available while a sync is running.
 3. Use `updated_after` for subsequent collection syncs, based on the previous successful run’s start time with a small overlap (initially one minute) to cover strict timestamp boundaries and normal skew. The overlap permits repeated records, so writes must be idempotent and older data must not replace newer rows. Commit fetched changes, run metadata and cursors together. Record failure separately without changing cached data or cursors. A manually requested full refresh can repair missed changes or reconcile removed items. [WaniKani incremental filters](https://docs.api.wanikani.com/20170710/#leveraging-the-updated_after-filter)
 
 ## Generation and analysis protocol
@@ -65,13 +65,13 @@ Persist stable WaniKani subject references when a token has a confident match. K
 
 ## API contract
 
-JSON endpoints share the `/api/v1` prefix. Health is the scaffold endpoint. The remaining shapes summarize planned contracts and are expected to gain complete Pydantic schemas with implementation.
+JSON endpoints share the `/api/v1` prefix. Health and sync are implemented. The profile and passage rows describe planned contracts.
 
 | Method and path | Request and response | Milestone |
 | --- | --- | --- |
 | `GET /health` | `200` with `status`, `wanikani_mode` and `generation_mode`. Reports application liveness and configured modes. | Foundation |
-| `GET /sync/status` | `200` with source mode, sync state, most recent run outcome and last successful sync time. | Sync |
-| `POST /sync` | Optional JSON body with `full` (default `false`). Returns `200` with the completed run and collection counts, `409` if a sync is running, or a sanitized failure. | Sync |
+| `GET /sync/status` | `200` with `source`, `state`, `last_success_at`, `latest_run` and `user`. The run contains its kind, outcome, timestamps, received counts on success and a sanitized error on failure. | Sync |
+| `POST /sync` | Optional JSON body with `full` (default `false`). The first sync automatically loads all pages. Returns `200` with updated status and the completed run, `409` if a sync is running or the cache belongs to another account, or a sanitized upstream or storage failure. | Sync |
 | `GET /knowledge/summary` | `200` with profile version, sync timestamp, known and total counts by subject type, and recent, established and problematic counts. `409` when the selected source has no usable profile. | Profile |
 | `POST /passages` | Accept `content_type`, `topic` with `kind` and `value`, `length`, `jlpt_level`, `max_unfamiliar_vocabulary_percent`, `reinforce_recent` and `reinforce_problematic`. `201` with the complete accepted passage. | Generation |
 | `GET /passages` | Newest-first summaries with opaque `cursor` and bounded `limit` (default 20, max 50). Return `items` and `next_cursor`. | Generation |
