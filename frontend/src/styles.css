@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+:root {
+  color: #24231f;
+  background-color: #f7f5ef;
+}
+
+.japanese {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+}
+
